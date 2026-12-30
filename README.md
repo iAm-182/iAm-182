@@ -1,13 +1,9 @@
-<p align="center">
-  <img width="69%" src="assets/mj1337.svg" alt="MJ1337 · Systems, automation and AI" />
-  <a href="https://raw.githubusercontent.com/iAm-182/iAm-182/main/assets/smile.png"><img width="29.47%" src="assets/smile.png" alt="Smile · Look beneath the pixels" /></a>
-</p>
+<a href="https://raw.githubusercontent.com/iAm-182/iAm-182/main/assets/smile.png">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/light.svg">
+    <img width="100%" src="assets/light.svg" alt="MJ1337 · Systems, automation and AI · GitHub activity, streaks and top languages. Look beneath the pixels.">
+  </picture>
+</a>
 
-<img width="100%" src="assets/activity.svg" alt="GitHub stats, 365-day streaks, top languages and contribution snake" />
-
-<details>
-<summary>About the numbers</summary>
-
-Contributions and streaks cover the last 365 days. Today's streak stays active until the day ends. Stars and repository counts cover public, non-fork repositories. Languages are ranked by code size across those repositories. The graph refreshes daily.
-
-</details>
+<!-- 0x0539 · stegg-cli decode -i smile.png -->

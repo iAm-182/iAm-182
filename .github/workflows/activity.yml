@@ -16,7 +16,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
       - name: Publish changes
         run: |
-          git add assets/activity.svg
+          git add assets/dark.svg assets/light.svg
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

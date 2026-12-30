@@ -35,57 +35,86 @@ if not days[-1]['contributionCount']:
         if not d['contributionCount']: break
         current+=1
 total=sum(d['contributionCount'] for d in days)
-green='#58e6ac'
-cyan='#66cddd'
-white='#e2efef'
-muted='#97aebb'
-out=['<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="496" viewBox="0 0 1200 496" font-family="Consolas, monospace"><rect width="1200" height="496" rx="16" fill="#060e15"/>']
-def label(x,y,s,t,c=muted):
-    out.append(f'<text x="{x}" y="{y}" font-size="{s}" fill="{c}">{html.escape(str(t))}</text>')
-def rect(x,y,w,h,c):
-    out.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="3" fill="{c}"/>')
-for x,title in [(38,'GITHUB STATS'),(443,'STREAK / DAYS'),(820,'TOP LANGUAGES')]:
-    label(x,49,22,title,green)
-for x in (400,776):
-    rect(x,33,1,146,'#22404a')
-label(38,112,48,total,white)
-label(38+len(str(total))*30+12,110,21,'contributions')
-label(38,161,21,f'{repos} repos  /  {stars} stars')
-for x,num,t in [(443,current,'current'),(615,best,'longest')]:
-    label(x,112,48,num,white)
-    label(x,161,21,t)
-for i,(lang,num) in enumerate(sizes.most_common(3)):
-    y=86+37*i
-    rect(820,y-14,11,11,[green,cyan,'#8399ba'][i])
-    label(846,y,21,lang,white)
-    label(1080,y,21,f'{num/sum(sizes.values()):.1%}')
-rect(38,203,1124,1,'#22404a')
-label(38,247,22,'CONTRIBUTIONS  /  365 DAYS',green)
-label(888,247,19,'UPDATED  '+days[-1]['date'])
-palette=dict(zip(['NONE','FIRST_QUARTILE','SECOND_QUARTILE','THIRD_QUARTILE','FOURTH_QUARTILE'],['#11232d','#10483f','#16705b','#28a878','#51df9b']))
+grid=pathlib.Path('scripts/smile.grid').read_text().splitlines()
+assert len(grid)==80 and all(len(row)==80 for row in grid)
 cells={}
 for i,d in enumerate(days,days[0]['weekday']):
     cells[i//7,i%7]=d
-coords=sorted(cells,key=lambda p:(p[0],p[1] if p[0]%2==0 else -p[1]))
-coords.reverse()
-start=600-(coords[-1][0]*21+17)//2
-points=[]
-for i,(col,row) in enumerate(coords):
-    x,y=start+col*21,310+row*21
-    d=cells[col,row]
-    if d['date'].endswith('-01') and 0<=col<=49:
-        label(x,290,17,dt.date.fromisoformat(d['date']).strftime('%b'))
-    points.append(f'{x},{y}')
-    color=palette[d['contributionLevel']]
-    t=(i+1)/400
-    out.append(f'<rect x="{x}" y="{y}" width="17" height="17" rx="4" fill="{color}">')
-    if d['contributionCount']:
-        out.append(f'<animate attributeName="opacity" values="1;0.23;0.23;1;1" keyTimes="0;{t};0.935;0.97;1" calcMode="discrete" dur="32s" repeatCount="indefinite"/>')
-    out.append('</rect>')
-for n in reversed(range(9)):
-    # Each segment follows the same route one frame later.
-    out.append(f'<g opacity="{1-n*.085}" fill="{white if not n else cyan}"><rect width="17" height="17" x="0" y="0" rx="5" transform="translate(-30 -30)"><animateTransform attributeName="transform" type="translate" calcMode="discrete" values="'+';'.join(['-30,-30']*n+points+['-30,-30']*(35-n))+'" dur="32s" repeatCount="indefinite"/></rect></g>')
-out.append('</svg>')
-pathlib.Path('assets/activity.svg').write_text(''.join(out),encoding='utf8')
-print(total,stars,repos,current,best,sizes.most_common(3),days[-1]['date'])
+width=max(x for x,y in cells)+1
+left=(1166-width*22)//2+2
+coords=sorted(cells,key=lambda p:(-p[0],p[1] if (width-p[0])%2==0 else -p[1]))
 
+def draw(dark):
+    ink,sub,accent,empty=('#e6edf3','#99a6b4','#63d6a1','#1c252e') if dark else ('#1f2328','#57606a','#157849','#e9edf1')
+    tones=[empty,'#145338','#207646','#35a953','#68ce74'] if dark else [empty,'#aceebb','#4ac26b','#2da44e','#116329']
+    palette=dict(zip(['NONE','FIRST_QUARTILE','SECOND_QUARTILE','THIRD_QUARTILE','FOURTH_QUARTILE'],tones))
+    out=['<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1166" height="532" viewBox="0 0 1166 532" font-family="Arial, sans-serif">']
+    add=out.append
+    add('<style>@media(prefers-reduced-motion:reduce){.motion{display:none}}</style>')
+    def label(x,y,s,t,c=sub,weight=400):
+        add(f'<text x="{x}" y="{y}" font-size="{s}" fill="{c}" font-weight="{weight}">{html.escape(str(t))}</text>')
+    # A single grid of square marks for the handle, portrait and calendar.
+    letters={'M':[65,99,119,107,99,99,99],'J':[63,3,3,3,99,99,62],'1':[12,28,60,12,12,12,63],'3':[126,3,3,62,3,3,126],'7':[127,3,6,12,24,24,24]}
+    for n,ch in enumerate('MJ1337'):
+        for y,row in enumerate(letters[ch]):
+            for x in range(7):
+                if row&(64>>x):
+                    add(f'<rect x="{4+n*92+x*11}" y="{49+y*11}" width="10" height="10" rx="1" fill="{ink}"/>')
+    add(f'<rect x="565" y="115" width="49" height="10" rx="1" fill="{accent}"><animate attributeName="opacity" values="1;1;.25;1" dur="3.6s" repeatCount="indefinite"/></rect>')
+    label(4,180,29,'Systems, automation & AI',ink,600)
+    label(4,222,24,'@iAm-182   /   0x0539')
+    # Partition the portrait into fragments. Each has a real active day as its origin.
+    active=[p for p in coords if cells[p]['contributionCount']]
+    groups=collections.defaultdict(list)
+    for y,row in enumerate(grid):
+        for x,b in enumerate(row):
+            l=int(b,16)/15
+            fade=min(1,(x/14)**2,((79-x)/14)**2,y/9,(79-y)/16)
+            value=l**1.65*fade
+            if value<.045: continue
+            r=round(.55+1.28*value,1)
+            px=944+(x-40)*4.9
+            py=4+y*3.8
+            col=accent if y<22 and value>.43 else sub
+            dot=f'<circle cx="{px:.1f}" cy="{py:.1f}" r="{r}" fill="{col}" opacity="{min(1,value*1.4):.2f}"/>'
+            groups[(x*13+y*37+x*y*7)%97].append(dot)
+    add('<defs>')
+    for k,dots in groups.items():
+        add(f'<g id="dust{k}">'+''.join(dots)+'</g>')
+    add('</defs>')
+    for k in groups:
+        add(f'<use xlink:href="#dust{k}" opacity=".19" class="still"/>')
+    add('<style>@media(prefers-reduced-motion:reduce){.still{opacity:1}}</style>')
+    # Scale about the source cell. The timings are deterministic and loop seamlessly.
+    for k in groups:
+        if not active:
+            add(f'<use xlink:href="#dust{k}"/>')
+            continue
+        col,row=active[k*43%min(40,len(active))]
+        sx,sy=left+col*22+9,328+row*22
+        offset=(k*31%97)/970
+        times=';'.join(f'{v:.4f}' for v in [0,.09+offset,.14+offset,.31+offset,.64+offset,.82+offset,.86+offset,1])
+        add(f'<g class="motion" transform="translate({sx} {sy})"><g opacity=".91">')
+        add(f'<animate attributeName="opacity" values="0;0;.22;.94;.94;.22;0;0" keyTimes="{times}" dur="17s" begin="-8s" repeatCount="indefinite"/>')
+        add('<g>')
+        add(f'<animateTransform attributeName="transform" type="scale" values=".006;.006;.11;1;1;.11;.006;.006" keyTimes="{times}" dur="17s" begin="-8s" repeatCount="indefinite"/>')
+        add(f'<use xlink:href="#dust{k}" transform="translate({-sx} {-sy})"/></g></g></g>')
+    label(4,294,25,f'{total:,} contributions in the last year',ink,600)
+    for col,row in coords:
+        x,y=left+col*22,319+row*22
+        assert 0<=x<=1148
+        d=cells[col,row]
+        color=palette[d['contributionLevel']]
+        add(f'<rect x="{x}" y="{y}" width="18" height="18" rx="4" fill="{color}"/>')
+    label(4,514,23,f'{repos} repos   ·   {stars} stars')
+    label(275,514,23,f'Streak  {current}d   ·   Best  {best}d')
+    x=575
+    for i,(lang,num) in enumerate(sizes.most_common(3)):
+        add(f'<circle cx="{x}" cy="506" r="7" fill="{[accent,"#629ab3","#9293a7"][i]}"/>')
+        label(x+16,514,22,f'{lang} {num/sum(sizes.values()):.0%}')
+        x+=101+len(lang)*12
+    add('</svg>')
+    return ''.join(out)
+
+for theme in ('dark','light'):
+    pathlib.Path(f'assets/{theme}.svg').write_text(draw(theme=='dark'),encoding='utf8')
