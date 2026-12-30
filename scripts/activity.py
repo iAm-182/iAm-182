@@ -61,7 +61,9 @@ def draw(dark):
                 if row&(64>>x):
                     add(f'<rect x="{4+n*92+x*11}" y="{49+y*11}" width="10" height="10" rx="1" fill="{ink}"/>')
     add(f'<rect x="565" y="115" width="49" height="10" rx="1" fill="{accent}"><animate attributeName="opacity" values="1;1;.25;1" dur="3.6s" repeatCount="indefinite"/></rect>')
-    label(4,184,26,'@iAm-182   /   0x0539')
+    label(4,173,24,'@iAm-182   /   0x0539')
+    label(298,173,24,'\u0394    \u03a3    \u03a9',accent)
+    label(4,228,25,'\u201cAll warfare is based on deception.\u201d  \u2014 Sun Tzu',sub)
     # Partition the portrait into fragments. Each has a real active day as its origin.
     active=[p for p in coords if cells[p]['contributionCount']]
     groups=collections.defaultdict(list)
@@ -99,29 +101,48 @@ def draw(dark):
         add(f'<animateTransform attributeName="transform" type="scale" values=".006;.006;.11;1;1;.11;.006;.006" keyTimes="{times}" dur="17s" begin="-8s" repeatCount="indefinite"/>')
         add(f'<use xlink:href="#dust{k}" transform="translate({-sx} {-sy})"/></g></g></g>')
     label(4,294,25,f'{total:,} contributions in the last year',ink,600)
-    for col,row in coords:
-        x,y=left+col*22,319+row*22
-        assert 0<=x<=1148
-        d=cells[col,row]
-        color=palette[d['contributionLevel']]
-        add(f'<rect x="{x}" y="{y}" width="18" height="18" rx="4" fill="{color}"/>')
-    # A face made of calendar cells. The rows briefly drift apart at each jump.
-    stops=[11,26,36,18,5,31]
-    add(f'<g class="motion" transform="translate({left+22*stops[0]} 319)">')
-    shifts=';'.join(f'{left+22*n} 319' for n in stops)
-    add(f'<animateTransform attributeName="transform" type="translate" calcMode="discrete" values="{shifts}" dur="24s" repeatCount="indefinite"/>')
-    add('<g opacity=".92"><animate attributeName="opacity" values="0;.98;.98;0;0" keyTimes="0;.045;.81;.92;1" dur="4s" repeatCount="indefinite"/>')
-    for row,columns in [(1,[1,5]),(2,[1,5]),(3,[0,6]),(4,[1,5]),(5,[2,3,4])]:
-        delta=[0,-22,22,44,-44,22][row]
-        add(f'<g><animateTransform attributeName="transform" type="translate" values="{delta} 0;0 0;0 0;{-delta} 0;0 0" keyTimes="0;.045;.81;.87;1" calcMode="discrete" dur="4s" repeatCount="indefinite"/>')
-        for col in columns:
+    # Keep a complete 53-by-7 silhouette. Edge spacers are outside the 365-day count.
+    import random
+    rng=random.Random(1337)
+    assert width==53 and len(cells)==365
+    add('<style>@media(prefers-reduced-motion:no-preference){')
+    for k in range(35):
+        t=rng.randint(5,85)
+        add(f'@keyframes pulse{k}{{0%,{t}%,{t+6}%,100%{{opacity:0}}{t+1}%{{opacity:.75}}{t+3}%{{opacity:.12}}{t+4}%{{opacity:.5}}}}')
+        add(f'.p{k}{{animation:pulse{k} {rng.uniform(4,9):.2f}s -{rng.uniform(0,7):.2f}s infinite}}')
+    add('@keyframes tear{0%,40%,44%,85%,88%,100%{transform:translateX(0)}41%,86%{transform:translateX(10px)}43%,87%{transform:translateX(-5px)}}')
+    add('.tear{animation:tear 6.1s steps(1,end) infinite}.echo{animation:tear 6.1s -.07s steps(1,end) infinite reverse}')
+    add('@keyframes wink{0%,63%,67%,100%{opacity:1}64%,66%{opacity:.08}}.wink{animation:wink 5s infinite}}</style>')
+    mid=width//2
+    add('<g id="calendar">')
+    for col in range(width):
+        for row in range(7):
+            x,y=left+col*22,319+row*22
+            assert x>=2 and x+18<=1164 and y+18<=469
+            d=cells.get((col,row))
+            color=palette[d['contributionLevel']] if d else empty
+            add(f'<rect x="{x}" y="{y}" width="18" height="18" rx="4" fill="{color}"/>')
+            if abs(col-mid)<=5: continue
+            if d and d['contributionCount']:
+                tint=accent
+            elif rng.random()<.56:
+                tint=rng.choice(tones[1:4])
+            else:
+                continue
+            add(f'<rect class="p{rng.randrange(35)}" opacity="0" x="{x}" y="{y}" width="18" height="18" rx="4" fill="{tint}"/>')
+    add('</g>')
+    # The base face never fades, even when embedded SVG motion is disabled.
+    add('<g id="smile">')
+    for row,columns in [(1,[-2,2]),(2,[-2,2]),(3,[-4,4]),(4,[-3,3]),(5,[-2,-1,0,1,2])]:
+        cls='tear' if row in (2,4) else 'echo' if row==3 else 'fixed'
+        add(f'<g class="{cls}">')
+        for dx in columns:
+            x,y=left+22*(mid+dx),319+22*row
             color=ink if row<3 else accent
-            add(f'<rect x="{22*col}" y="{22*row}" width="18" height="18" rx="4" fill="{color}">')
-            if row==1 and col==5:
-                add('<animate attributeName="opacity" values="1;0;1;1" keyTimes="0;.48;.54;1" calcMode="discrete" dur="4s" repeatCount="indefinite"/>')
-            add('</rect>')
+            blink='wink' if row==1 and dx==2 else 'pixel'
+            add(f'<rect class="{blink}" x="{x}" y="{y}" width="18" height="18" rx="4" fill="{color}"/>')
         add('</g>')
-    add('</g></g>')
+    add('</g>')
     label(4,514,23,f'{repos} repos   ·   {stars} stars')
     label(275,514,23,f'Streak  {current}d   ·   Best  {best}d')
     x=575
