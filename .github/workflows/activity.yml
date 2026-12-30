@@ -1,4 +1,5 @@
 name: Refresh profile
+concurrency: profile-activity
 on:
   schedule:
     - cron: '23 1 * * *'
@@ -11,12 +12,15 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: python3 -m pip install Pillow==12.3.0
       - run: python3 scripts/activity.py
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Publish changes
         run: |
-          git add assets/dark.svg assets/light.svg
+          git add assets/*.svg assets/*-signal.gif
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

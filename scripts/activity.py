@@ -48,7 +48,7 @@ def draw(dark):
     ink,sub,accent,empty=('#e6edf3','#99a6b4','#63d6a1','#1c252e') if dark else ('#1f2328','#57606a','#157849','#e9edf1')
     tones=[empty,'#145338','#207646','#35a953','#68ce74'] if dark else [empty,'#aceebb','#4ac26b','#2da44e','#116329']
     palette=dict(zip(['NONE','FIRST_QUARTILE','SECOND_QUARTILE','THIRD_QUARTILE','FOURTH_QUARTILE'],tones))
-    out=['<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1166" height="532" viewBox="0 0 1166 532" font-family="Arial, sans-serif">']
+    out=['<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1166" height="314" viewBox="0 0 1166 314" font-family="Arial, sans-serif">']
     add=out.append
     add('<style>@media(prefers-reduced-motion:reduce){.motion{display:none}}</style>')
     def label(x,y,s,t,c=sub,weight=400):
@@ -101,48 +101,9 @@ def draw(dark):
         add(f'<animateTransform attributeName="transform" type="scale" values=".006;.006;.11;1;1;.11;.006;.006" keyTimes="{times}" dur="17s" begin="-8s" repeatCount="indefinite"/>')
         add(f'<use xlink:href="#dust{k}" transform="translate({-sx} {-sy})"/></g></g></g>')
     label(4,294,25,f'{total:,} contributions in the last year',ink,600)
-    # Keep a complete 53-by-7 silhouette. Edge spacers are outside the 365-day count.
-    import random
-    rng=random.Random(1337)
-    assert width==53 and len(cells)==365
-    add('<style>@media(prefers-reduced-motion:no-preference){')
-    for k in range(35):
-        t=rng.randint(5,85)
-        add(f'@keyframes pulse{k}{{0%,{t}%,{t+6}%,100%{{opacity:0}}{t+1}%{{opacity:.75}}{t+3}%{{opacity:.12}}{t+4}%{{opacity:.5}}}}')
-        add(f'.p{k}{{animation:pulse{k} {rng.uniform(4,9):.2f}s -{rng.uniform(0,7):.2f}s infinite}}')
-    add('@keyframes tear{0%,40%,44%,85%,88%,100%{transform:translateX(0)}41%,86%{transform:translateX(10px)}43%,87%{transform:translateX(-5px)}}')
-    add('.tear{animation:tear 6.1s steps(1,end) infinite}.echo{animation:tear 6.1s -.07s steps(1,end) infinite reverse}')
-    add('@keyframes wink{0%,63%,67%,100%{opacity:1}64%,66%{opacity:.08}}.wink{animation:wink 5s infinite}}</style>')
-    mid=width//2
-    add('<g id="calendar">')
-    for col in range(width):
-        for row in range(7):
-            x,y=left+col*22,319+row*22
-            assert x>=2 and x+18<=1164 and y+18<=469
-            d=cells.get((col,row))
-            color=palette[d['contributionLevel']] if d else empty
-            add(f'<rect x="{x}" y="{y}" width="18" height="18" rx="4" fill="{color}"/>')
-            if abs(col-mid)<=5: continue
-            if d and d['contributionCount']:
-                tint=accent
-            elif rng.random()<.56:
-                tint=rng.choice(tones[1:4])
-            else:
-                continue
-            add(f'<rect class="p{rng.randrange(35)}" opacity="0" x="{x}" y="{y}" width="18" height="18" rx="4" fill="{tint}"/>')
-    add('</g>')
-    # The base face never fades, even when embedded SVG motion is disabled.
-    add('<g id="smile">')
-    for row,columns in [(1,[-2,2]),(2,[-2,2]),(3,[-4,4]),(4,[-3,3]),(5,[-2,-1,0,1,2])]:
-        cls='tear' if row in (2,4) else 'echo' if row==3 else 'fixed'
-        add(f'<g class="{cls}">')
-        for dx in columns:
-            x,y=left+22*(mid+dx),319+22*row
-            color=ink if row<3 else accent
-            blink='wink' if row==1 and dx==2 else 'pixel'
-            add(f'<rect class="{blink}" x="{x}" y="{y}" width="18" height="18" rx="4" fill="{color}"/>')
-        add('</g>')
-    add('</g>')
+    header=''.join(out)+'</svg>'
+    out.clear()
+    add('<svg xmlns="http://www.w3.org/2000/svg" width="1166" height="54" viewBox="0 480 1166 54" font-family="Arial, sans-serif">')
     label(4,514,23,f'{repos} repos   ·   {stars} stars')
     label(275,514,23,f'Streak  {current}d   ·   Best  {best}d')
     x=575
@@ -151,7 +112,11 @@ def draw(dark):
         label(x+16,514,22,f'{lang} {num/sum(sizes.values()):.0%}')
         x+=101+len(lang)*12
     add('</svg>')
-    return ''.join(out)
+    return header,''.join(out)
 
+from signal_render import render
 for theme in ('dark','light'):
-    pathlib.Path(f'assets/{theme}.svg').write_text(draw(theme=='dark'),encoding='utf8')
+    header,footer=draw(theme=='dark')
+    pathlib.Path(f'assets/{theme}.svg').write_text(header,encoding='utf8')
+    pathlib.Path(f'assets/{theme}-stats.svg').write_text(footer,encoding='utf8')
+    render(cells,theme)
