@@ -61,8 +61,7 @@ def draw(dark):
                 if row&(64>>x):
                     add(f'<rect x="{4+n*92+x*11}" y="{49+y*11}" width="10" height="10" rx="1" fill="{ink}"/>')
     add(f'<rect x="565" y="115" width="49" height="10" rx="1" fill="{accent}"><animate attributeName="opacity" values="1;1;.25;1" dur="3.6s" repeatCount="indefinite"/></rect>')
-    label(4,180,29,'Systems, automation & AI',ink,600)
-    label(4,222,24,'@iAm-182   /   0x0539')
+    label(4,184,26,'@iAm-182   /   0x0539')
     # Partition the portrait into fragments. Each has a real active day as its origin.
     active=[p for p in coords if cells[p]['contributionCount']]
     groups=collections.defaultdict(list)
@@ -106,6 +105,23 @@ def draw(dark):
         d=cells[col,row]
         color=palette[d['contributionLevel']]
         add(f'<rect x="{x}" y="{y}" width="18" height="18" rx="4" fill="{color}"/>')
+    # A face made of calendar cells. The rows briefly drift apart at each jump.
+    stops=[11,26,36,18,5,31]
+    add(f'<g class="motion" transform="translate({left+22*stops[0]} 319)">')
+    shifts=';'.join(f'{left+22*n} 319' for n in stops)
+    add(f'<animateTransform attributeName="transform" type="translate" calcMode="discrete" values="{shifts}" dur="24s" repeatCount="indefinite"/>')
+    add('<g opacity=".92"><animate attributeName="opacity" values="0;.98;.98;0;0" keyTimes="0;.045;.81;.92;1" dur="4s" repeatCount="indefinite"/>')
+    for row,columns in [(1,[1,5]),(2,[1,5]),(3,[0,6]),(4,[1,5]),(5,[2,3,4])]:
+        delta=[0,-22,22,44,-44,22][row]
+        add(f'<g><animateTransform attributeName="transform" type="translate" values="{delta} 0;0 0;0 0;{-delta} 0;0 0" keyTimes="0;.045;.81;.87;1" calcMode="discrete" dur="4s" repeatCount="indefinite"/>')
+        for col in columns:
+            color=ink if row<3 else accent
+            add(f'<rect x="{22*col}" y="{22*row}" width="18" height="18" rx="4" fill="{color}">')
+            if row==1 and col==5:
+                add('<animate attributeName="opacity" values="1;0;1;1" keyTimes="0;.48;.54;1" calcMode="discrete" dur="4s" repeatCount="indefinite"/>')
+            add('</rect>')
+        add('</g>')
+    add('</g></g>')
     label(4,514,23,f'{repos} repos   ·   {stars} stars')
     label(275,514,23,f'Streak  {current}d   ·   Best  {best}d')
     x=575

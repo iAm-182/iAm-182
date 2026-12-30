@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="assets/light.svg">
-    <img width="100%" src="assets/light.svg" alt="MJ1337 · Systems, automation and AI · GitHub activity, streaks and top languages. Look beneath the pixels.">
+    <img width="100%" src="assets/light.svg" alt="MJ1337 · A flickering pixel smile in the contribution graph. GitHub activity, streaks and top languages. Look beneath the pixels.">
   </picture>
 </a>
 
