@@ -1,12 +1,13 @@
-<img src="assets/mj1337.svg" width="100%" alt="MJ1337 — Games, tools and algorithms" />
-
-### `~/projects`
-
 <p align="center">
-  <a href="https://github.com/iAm-182/aerocargo-island-run"><img width="32%" src="assets/0.svg" alt="AEROCARGO · JavaScript" /></a>
-  <a href="https://github.com/iAm-182/png-squeeze-01"><img width="32%" src="assets/1.svg" alt="PNG SQUEEZE · TypeScript" /></a>
-  <a href="https://github.com/iAm-182/32-road-networks-fastest-python-shortest-paths"><img width="32%" src="assets/2.svg" alt="ROAD NETWORKS · Python" /></a>
+  <img width="69%" src="assets/mj1337.svg" alt="MJ1337 · Systems, automation and AI" />
+  <a href="https://raw.githubusercontent.com/iAm-182/iAm-182/main/assets/smile.png"><img width="29.47%" src="assets/smile.png" alt="Smile · Look beneath the pixels" /></a>
 </p>
 
-<p align="center"><a href="https://github.com/iAm-182?tab=repositories"><code>$ ls -a  →  all repositories</code></a></p>
+<img width="100%" src="assets/activity.svg" alt="GitHub stats, 365-day streaks, top languages and contribution snake" />
 
+<details>
+<summary>About the numbers</summary>
+
+Contributions and streaks cover the last 365 days. Today's streak stays active until the day ends. Stars and repository counts cover public, non-fork repositories. Languages are ranked by code size across those repositories. The graph refreshes daily.
+
+</details>
