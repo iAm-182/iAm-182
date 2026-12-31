@@ -1,7 +1,6 @@
-"""Build the two transparent shop signs once. Run from the repo root with Arial installed."""
+"""Render a cascading text flip for both themes. Run from the repo root with Arial installed."""
 from PIL import Image, ImageDraw, ImageFont
 from pathlib import Path
-import math
 from math import sin,cos,pi
 
 glyphs={'M':[65,99,119,107,99,99,99],'J':[63,3,3,3,99,99,62],'1':[12,28,60,12,12,12,63],
@@ -18,9 +17,9 @@ for theme in ['dark','light']:
     pen=ImageDraw.Draw(base)
     def text(x,y,value,size,color):
         pen.text((x,y),value,fill=color,font=ImageFont.truetype('arial.ttf',size),anchor='lt')
-    text(14,240,'@iAm-182    /    0x0539',24,10)
-    text(320,240,'Δ   Σ   Ω',24,11)
-    text(14,287,'“All warfare is based on deception.”  — Sun Tzu',25,10)
+    text(14,199,'@iAm-182    /    0x0539',24,10)
+    text(320,199,'Δ   Σ   Ω',24,11)
+    text(14,258,'“All warfare is based on deception.”  — Sun Tzu',25,10)
     for y,row in enumerate(grid):
         for x,b in enumerate(row):
             level=(int(b,16)/15)**1.65*min(1,(x/14)**2,((79-x)/14)**2,y/9,(79-y)/16)
@@ -32,48 +31,34 @@ for theme in ['dark','light']:
             pen.ellipse((px-r,py-r,px+r,py+r),fill=color)
     frames=[]
     delays=[]
-    for half in [0,1]:
-        for frame in range(31):
-            t=min(frame/23,1)
-            bounce=max(0,frame-23)
-            yaw=pi*(half+(1-cos(pi*t))/2)+.095*sin(bounce*.7854)*math.exp(-bounce*.29)
-            tilt=.043*sin(2*pi*t)+.019*sin(bounce*.7854)*math.exp(-bounce*.24)
-            if half: tilt=-tilt
-            front=cos(yaw)>=0
-            word='MJ1337' if front else '3RR0R'
-            neon=6 if front else 7
+    # Each glyph turns around its own horizontal axis four frames after its neighbour.
+    words=('MJ1337','3RR0R ')
+    for half in range(2):
+        for f in range(36):
             im=base.copy()
             d=ImageDraw.Draw(im)
-            def pt(x,y,z=0):
-                # Perspective projection around the vertical spindle.
-                u=x*abs(cos(yaw))+z*sin(yaw)
-                depth=x*sin(yaw)*(1 if front else -1)-z*abs(cos(yaw))
-                scale=1450/(1450+depth)
-                return (round(316+scale*(u*cos(tilt)-y*sin(tilt))),
-                        round(134+scale*(u*sin(tilt)+y*cos(tilt))))
-            def quad(x,y,w,h,c,z=0):
-                d.polygon([pt(x,y,z),pt(x+w,y,z),pt(x+w,y+h,z),pt(x,y+h,z)],fill=c)
-            for side in [-1,1]:
-                d.line([(316,10),pt(side*216,-62)],fill=4,width=3)
-            d.ellipse((309,3,323,17),fill=4)
-            d.ellipse((312,5,318,10),fill=5)
-            edge=1 if sin(yaw)>0 else -1
-            d.polygon([pt(-edge*292,y,z) for y,z in [(-68,-6),(68,-6),(68,6),(-68,6)]],fill=3)
-            quad(-292,-68,584,136,3,6)
-            quad(-289,-65,578,130,1,6)
-            quad(-281,-57,562,114,8 if front else 9,6)
-            quad(-279,-55,558,110,1,6)
-            for side in [-1,1]:
-                for sy in [-1,1]:
-                    quad(side*269-2,sy*46-2,5,5,4,6)
-            pitch=87 if front else 98
-            if abs(cos(yaw))>.04:
-                for i,ch in enumerate(word):
-                    for j,bits in enumerate(glyphs[ch]):
-                        for k in range(7):
-                            if bits&(64>>k):
-                                quad((i-(len(word)-1)/2)*pitch+(k-3)*10-4,(j-3)*11-5,8,9,5 if front and i<2 else neon,6)
+            for i in range(6):
+                u=min(1,max(0,(f-i*4)/16))
+                angle=pi*(1-cos(pi*u))/2
+                side=half if u<.5 else 1-half
+                ch=words[side][i]
+                if ch==' ': continue
+                cx,cy=57+i*102,108
+                ink=(5 if dark else 1) if not side and i<2 else (11 if not side else (7 if dark else 9))
+                if abs(cos(angle))<.08:
+                    d.line((cx-40,cy,cx+40,cy),fill=13,width=2)
+                    continue
+                def project(x,y):
+                    z=y*sin(angle)*(1 if u<.5 else -1)
+                    scale=285/(285+z)
+                    return round(cx+x*scale),round(cy+y*abs(cos(angle))*scale)
+                for row,bits in enumerate(glyphs[ch]):
+                    for k in range(7):
+                        if bits&(64>>k):
+                            x,y=(k-3)*12-5,(row-3)*14-6
+                            color=ink if abs(cos(angle))>.4 else 13
+                            d.polygon([project(x,y),project(x+10,y),project(x+10,y+12),project(x,y+12)],fill=color)
             frames.append(im)
-            delays.append((3100 if half==0 else 1900) if frame==0 else 40)
-    frames[0].save(f'assets/{theme}-flip.gif',save_all=True,append_images=frames[1:],duration=delays,
+            delays.append(540 if f==0 else 40)
+    frames[0].save(f'assets/{theme}-type.gif',save_all=True,append_images=frames[1:],duration=delays,
                    transparency=0,loop=0,disposal=2,optimize=False)
