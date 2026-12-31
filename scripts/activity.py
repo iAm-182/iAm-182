@@ -35,88 +35,29 @@ if not days[-1]['contributionCount']:
         if not d['contributionCount']: break
         current+=1
 total=sum(d['contributionCount'] for d in days)
-grid=pathlib.Path('scripts/smile.grid').read_text().splitlines()
-assert len(grid)==80 and all(len(row)==80 for row in grid)
 cells={}
 for i,d in enumerate(days,days[0]['weekday']):
     cells[i//7,i%7]=d
-width=max(x for x,y in cells)+1
-left=(1166-width*22)//2+2
-coords=sorted(cells,key=lambda p:(-p[0],p[1] if (width-p[0])%2==0 else -p[1]))
 
 def draw(dark):
-    ink,sub,accent,empty=('#e6edf3','#99a6b4','#63d6a1','#1c252e') if dark else ('#1f2328','#57606a','#157849','#e9edf1')
-    tones=[empty,'#145338','#207646','#35a953','#68ce74'] if dark else [empty,'#aceebb','#4ac26b','#2da44e','#116329']
-    palette=dict(zip(['NONE','FIRST_QUARTILE','SECOND_QUARTILE','THIRD_QUARTILE','FOURTH_QUARTILE'],tones))
-    out=['<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1166" height="314" viewBox="0 0 1166 314" font-family="Arial, sans-serif">']
+    sub,accent=('#99a6b4','#63d6a1') if dark else ('#57606a','#157849')
+    out=[]
     add=out.append
-    add('<style>@media(prefers-reduced-motion:reduce){.motion{display:none}}</style>')
-    def label(x,y,s,t,c=sub,weight=400):
-        add(f'<text x="{x}" y="{y}" font-size="{s}" fill="{c}" font-weight="{weight}">{html.escape(str(t))}</text>')
-    # A single grid of square marks for the handle, portrait and calendar.
-    letters={'M':[65,99,119,107,99,99,99],'J':[63,3,3,3,99,99,62],'1':[12,28,60,12,12,12,63],'3':[126,3,3,62,3,3,126],'7':[127,3,6,12,24,24,24]}
-    for n,ch in enumerate('MJ1337'):
-        for y,row in enumerate(letters[ch]):
-            for x in range(7):
-                if row&(64>>x):
-                    add(f'<rect x="{4+n*92+x*11}" y="{49+y*11}" width="10" height="10" rx="1" fill="{ink}"/>')
-    add(f'<rect x="565" y="115" width="49" height="10" rx="1" fill="{accent}"><animate attributeName="opacity" values="1;1;.25;1" dur="3.6s" repeatCount="indefinite"/></rect>')
-    label(4,173,24,'@iAm-182   /   0x0539')
-    label(298,173,24,'\u0394    \u03a3    \u03a9',accent)
-    label(4,228,25,'\u201cAll warfare is based on deception.\u201d  \u2014 Sun Tzu',sub)
-    # Partition the portrait into fragments. Each has a real active day as its origin.
-    active=[p for p in coords if cells[p]['contributionCount']]
-    groups=collections.defaultdict(list)
-    for y,row in enumerate(grid):
-        for x,b in enumerate(row):
-            l=int(b,16)/15
-            fade=min(1,(x/14)**2,((79-x)/14)**2,y/9,(79-y)/16)
-            value=l**1.65*fade
-            if value<.045: continue
-            r=round(.55+1.28*value,1)
-            px=944+(x-40)*4.9
-            py=4+y*3.8
-            col=accent if y<22 and value>.43 else sub
-            dot=f'<circle cx="{px:.1f}" cy="{py:.1f}" r="{r}" fill="{col}" opacity="{min(1,value*1.4):.2f}"/>'
-            groups[(x*13+y*37+x*y*7)%97].append(dot)
-    add('<defs>')
-    for k,dots in groups.items():
-        add(f'<g id="dust{k}">'+''.join(dots)+'</g>')
-    add('</defs>')
-    for k in groups:
-        add(f'<use xlink:href="#dust{k}" opacity=".19" class="still"/>')
-    add('<style>@media(prefers-reduced-motion:reduce){.still{opacity:1}}</style>')
-    # Scale about the source cell. The timings are deterministic and loop seamlessly.
-    for k in groups:
-        if not active:
-            add(f'<use xlink:href="#dust{k}"/>')
-            continue
-        col,row=active[k*43%min(40,len(active))]
-        sx,sy=left+col*22+9,328+row*22
-        offset=(k*31%97)/970
-        times=';'.join(f'{v:.4f}' for v in [0,.09+offset,.14+offset,.31+offset,.64+offset,.82+offset,.86+offset,1])
-        add(f'<g class="motion" transform="translate({sx} {sy})"><g opacity=".91">')
-        add(f'<animate attributeName="opacity" values="0;0;.22;.94;.94;.22;0;0" keyTimes="{times}" dur="17s" begin="-8s" repeatCount="indefinite"/>')
-        add('<g>')
-        add(f'<animateTransform attributeName="transform" type="scale" values=".006;.006;.11;1;1;.11;.006;.006" keyTimes="{times}" dur="17s" begin="-8s" repeatCount="indefinite"/>')
-        add(f'<use xlink:href="#dust{k}" transform="translate({-sx} {-sy})"/></g></g></g>')
-    label(4,294,25,f'{total:,} contributions in the last year',ink,600)
-    header=''.join(out)+'</svg>'
-    out.clear()
+    def label(x,y,s,t,c=sub):
+        add(f'<text x="{x}" y="{y}" font-size="{s}" fill="{c}">{html.escape(str(t))}</text>')
     add('<svg xmlns="http://www.w3.org/2000/svg" width="1166" height="54" viewBox="0 480 1166 54" font-family="Arial, sans-serif">')
-    label(4,514,23,f'{repos} repos   ·   {stars} stars')
-    label(275,514,23,f'Streak  {current}d   ·   Best  {best}d')
-    x=575
+    label(4,514,20,f'{total:,} contributions  ·  {repos} repos  ·  {stars} stars')
+    label(389,514,20,f'Streak  {current}d   ·   Best  {best}d')
+    x=647
     for i,(lang,num) in enumerate(sizes.most_common(3)):
         add(f'<circle cx="{x}" cy="506" r="7" fill="{[accent,"#629ab3","#9293a7"][i]}"/>')
-        label(x+16,514,22,f'{lang} {num/sum(sizes.values()):.0%}')
-        x+=101+len(lang)*12
+        label(x+14,514,20,f'{lang} {num/sum(sizes.values()):.0%}')
+        x+=91+len(lang)*10
     add('</svg>')
-    return header,''.join(out)
+    return ''.join(out)
 
 from signal_render import render
 for theme in ('dark','light'):
-    header,footer=draw(theme=='dark')
-    pathlib.Path(f'assets/{theme}.svg').write_text(header,encoding='utf8')
+    footer=draw(theme=='dark')
     pathlib.Path(f'assets/{theme}-stats.svg').write_text(footer,encoding='utf8')
     render(cells,theme)

@@ -1,8 +1,7 @@
 <a href="https://raw.githubusercontent.com/iAm-182/iAm-182/main/assets/smile.png">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="assets/light.svg">
-    <img width="100%" src="assets/light.svg" alt="MJ1337 · Look beneath the pixels.">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/dark-flip.gif">
+    <img width="100%" src="assets/light-flip.gif" alt="A hanging sign flips from MJ1337 to 3RR0R. Look beneath the pixels.">
   </picture>
 </a>
 <picture>
