@@ -1,7 +1,7 @@
 <a href="https://raw.githubusercontent.com/iAm-182/iAm-182/main/assets/smile.png">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/dark-type.gif">
-    <img width="100%" src="assets/light-type.gif" alt="MJ1337 flips to 3RR0R one character at a time. Look beneath the pixels.">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/dark-cascade.gif">
+    <img width="100%" src="assets/light-cascade.gif" alt="MJ1337 flips to 3RR0R as the smile scatters and reforms. Look beneath the pixels.">
   </picture>
 </a>
 <picture>
@@ -14,3 +14,4 @@
 </picture>
 
 <!-- 0x0539 · stegg-cli decode -i smile.png -->
+

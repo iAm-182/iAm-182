@@ -2,6 +2,7 @@
 from PIL import Image, ImageDraw, ImageFont
 from pathlib import Path
 from math import sin,cos,pi
+import random
 
 glyphs={'M':[65,99,119,107,99,99,99],'J':[63,3,3,3,99,99,62],'1':[12,28,60,12,12,12,63],
         '3':[126,3,3,62,3,3,126],'7':[127,3,6,12,24,24,24],
@@ -20,6 +21,10 @@ for theme in ['dark','light']:
     text(14,199,'@iAm-182    /    0x0539',24,10)
     text(320,199,'Δ   Σ   Ω',24,11)
     text(14,258,'“All warfare is based on deception.”  — Sun Tzu',25,10)
+    rng=random.Random(1337)
+    groups=[[] for _ in range(97)]
+    paths=[(rng.uniform(665,1130),rng.uniform(295,325),rng.uniform(-112,98),
+            rng.uniform(-138,64),rng.uniform(-.115,.115)) for _ in groups]
     for y,row in enumerate(grid):
         for x,b in enumerate(row):
             level=(int(b,16)/15)**1.65*min(1,(x/14)**2,((79-x)/14)**2,y/9,(79-y)/16)
@@ -28,7 +33,20 @@ for theme in ['dark','light']:
             py=9+y*3.9
             r=1 if level<.55 else 1.8
             color=11 if y<22 and level>.43 else 10 if level>.55 else 13 if level>.24 else 12
-            pen.ellipse((px-r,py-r,px+r,py+r),fill=color)
+            groups[(x*13+y*37+x*y*7)%97].append((px,py,r,color))
+    def portrait(draw,phase):
+        # The two flips scatter and reassemble the same 97 groups of dots.
+        for dots,(tx,ty,bend,lift,offset) in zip(groups,paths):
+            u=min(1,max(0,(phase-.15+offset)/.70))
+            t=(1-cos(pi*u))/2
+            arc=sin(pi*t)
+            for px,py,r,color in dots:
+                x=px*(1-t)+tx*t+bend*arc+(px-945)*.26*arc
+                y=py*(1-t)+ty*t+lift*arc
+                if not (640<x<1162 and 3<y<327): continue
+                radius=r*(1-.66*t)
+                tint=11 if t>.48 and color==10 else color
+                draw.ellipse((x-radius,y-radius,x+radius,y+radius),fill=tint)
     frames=[]
     delays=[]
     # Each glyph turns around its own horizontal axis four frames after its neighbour.
@@ -58,7 +76,13 @@ for theme in ['dark','light']:
                             x,y=(k-3)*12-5,(row-3)*14-6
                             color=ink if abs(cos(angle))>.4 else 13
                             d.polygon([project(x,y),project(x+10,y),project(x+10,y+12),project(x,y+12)],fill=color)
-            frames.append(im)
-            delays.append(540 if f==0 else 40)
-    frames[0].save(f'assets/{theme}-type.gif',save_all=True,append_images=frames[1:],duration=delays,
+            # Subdivide the text holds so the particle cloud keeps moving.
+            for step in range(9 if f==0 else 1):
+                elapsed=step*60 if f==0 else 540+(f-1)*40
+                phase=elapsed/1940
+                layer=im.copy()
+                portrait(ImageDraw.Draw(layer),phase if half==0 else 1-phase)
+                frames.append(layer)
+                delays.append(60 if f==0 else 40)
+    frames[0].save(f'assets/{theme}-cascade.gif',save_all=True,append_images=frames[1:],duration=delays,
                    transparency=0,loop=0,disposal=2,optimize=False)
