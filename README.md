@@ -8,10 +8,7 @@
   <source media="(prefers-color-scheme: dark)" srcset="assets/dark-signal.gif">
   <img width="100%" src="assets/light-signal.gif" alt="A winking smile sends waves through the contribution grid and unfolds pixel wings.">
 </picture>
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/dark-stats.svg">
-  <img width="100%" src="assets/light-stats.svg" alt="Public repositories, stars, streaks and top languages">
-</picture>
+<img width="100%" src="assets/runes.svg" alt="Runes surrounding a cicada">
 
 <!-- 0x0539 · stegg-cli decode -i smile.png -->
 

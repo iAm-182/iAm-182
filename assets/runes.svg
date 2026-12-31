@@ -1,0 +1,27 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="1166" height="80" viewBox="0 0 1166 80" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="fade">
+      <stop stop-color="#7a8b97" stop-opacity="0"/>
+      <stop offset="1" stop-color="#7a8b97" stop-opacity=".62"/>
+    </linearGradient>
+    <g id="edge">
+      <path d="M0 40H236" stroke="url(#fade)" stroke-width="1.5"/>
+      <path d="M246 40l5-5 5 5-5 5z" stroke="#329d80" stroke-width="2"/>
+    </g>
+    <g id="wing">
+      <path d="M-6-8Q-25-19-44-9L-31 7-10 11-5 6Z M-39-8L-10 2-25 5 M-32-11L-28-4-30 6 M-24 9L-18 18-6 12 M-12-14L-20-21" />
+      <path d="M-6-9L-11-16-5-19H0M-5-7L-6 8 0 24M-5 6H0M-3 13H0"/>
+    </g>
+  </defs>
+  <use xlink:href="#edge"/>
+  <use xlink:href="#edge" transform="translate(1166 0) scale(-1 1)"/>
+  <g stroke="#80929e" stroke-width="2.7" transform="translate(0 28)">
+    <path d="M288 24V0L304 15V0L288 15M304 0V24 M345 0L336 9 343 15M347 9L354 15 345 24 M397 0V24M388 7L397 15 406 7 M438 0L452 24M452 0L438 24 M492 0V24M483 10L492 0 501 10"/>
+    <path d="M665 24V0L681 10 665 16 M720 0V24M711 6L729 18 M761 0V24L777 12Z M815 0V24M806 0L815 10 824 0 M862 24L877 0M862 0L877 24M862 0V24M877 0V24"/>
+  </g>
+  <g transform="translate(583 40)" stroke="#35b58a" stroke-width="2.1">
+    <use xlink:href="#wing"/>
+    <use xlink:href="#wing" transform="scale(-1 1)"/>
+    <path d="M0-14V0"/>
+  </g>
+</svg>
